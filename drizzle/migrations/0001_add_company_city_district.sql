@@ -1,0 +1,1 @@
+ALTER TABLE public.companies ADD COLUMN IF NOT EXISTS city text, ADD COLUMN IF NOT EXISTS district text;

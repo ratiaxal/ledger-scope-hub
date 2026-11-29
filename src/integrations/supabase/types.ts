@@ -17,9 +17,11 @@ export type Database = {
       companies: {
         Row: {
           address: string | null
+          city: string | null
           contact_email: string | null
           contact_phone: string | null
           created_at: string
+          district: string | null
           id: string
           identification_number: string | null
           name: string
@@ -29,9 +31,11 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
+          district?: string | null
           id?: string
           identification_number?: string | null
           name: string
@@ -41,9 +45,11 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
+          district?: string | null
           id?: string
           identification_number?: string | null
           name?: string

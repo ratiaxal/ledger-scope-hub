@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { groupCompaniesByCity, normalizeCity } from "@/lib/company-location";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,8 @@ interface Company {
   name: string;
   identification_number: string | null;
   address: string | null;
+  city: string | null;
+  district: string | null;
   contact_phone: string | null;
   contact_email: string | null;
   created_at: string;
@@ -33,6 +36,8 @@ const Index = () => {
     name: "",
     identification_number: "",
     address: "",
+    city: "",
+    district: "",
     contact_phone: "",
     contact_email: "",
   });
@@ -79,6 +84,8 @@ const Index = () => {
       name: newCompany.name,
       identification_number: newCompany.identification_number || null,
       address: newCompany.address || null,
+      city: normalizeCity(newCompany.city) || null,
+      district: newCompany.district.trim() || null,
       contact_phone: newCompany.contact_phone || null,
       contact_email: newCompany.contact_email || null,
     }]);
@@ -91,7 +98,7 @@ const Index = () => {
       });
     } else {
       toast({ title: "Company added successfully" });
-      setNewCompany({ name: "", identification_number: "", address: "", contact_phone: "", contact_email: "" });
+      setNewCompany({ name: "", identification_number: "", address: "", city: "", district: "", contact_phone: "", contact_email: "" });
       setShowAddDialog(false);
       fetchCompanies();
     }
@@ -103,6 +110,8 @@ const Index = () => {
       name: editingCompany.name,
       identification_number: editingCompany.identification_number || null,
       address: editingCompany.address || null,
+      city: normalizeCity(editingCompany.city) || null,
+      district: editingCompany.district?.trim() || null,
       contact_phone: editingCompany.contact_phone || null,
       contact_email: editingCompany.contact_email || null,
     }).eq("id", editingCompany.id);
@@ -192,7 +201,7 @@ const Index = () => {
                   კომპანიის დამატება
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-h-[90dvh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>ახალი კომპანიის დამატება</DialogTitle>
                   <DialogDescription>დარეგისტრირეთ ახალი კომპანია სისტემაში</DialogDescription>
@@ -224,6 +233,16 @@ const Index = () => {
                       onChange={(e) => setNewCompany({ ...newCompany, address: e.target.value })}
                       placeholder="ქ. თბილისი, ..."
                     />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="city">ქალაქი</Label>
+                      <Input id="city" value={newCompany.city} onChange={(e) => setNewCompany({ ...newCompany, city: e.target.value })} placeholder="თბილისი" list="company-cities" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="district">უბანი</Label>
+                      <Input id="district" value={newCompany.district} onChange={(e) => setNewCompany({ ...newCompany, district: e.target.value })} placeholder="საბურთალო" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">საკონტაქტო ტელეფონი</Label>
@@ -362,15 +381,22 @@ const Index = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {companies.map((company) => (
+          <div className="space-y-8">
+            {groupCompaniesByCity(companies).map((group) => (
+              <section key={group.city} aria-label={group.city || "ქალაქი მითითებული არ არის"} className="space-y-4">
+                <h2 className="text-xl font-semibold border-b pb-2 flex items-center gap-3">
+                  {group.city || "ქალაქი მითითებული არ არის"}
+                  <span className="text-sm text-muted-foreground font-normal">{group.companies.length}</span>
+                </h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {group.companies.map((company) => (
               <Card key={company.id} className="hover:shadow-lg transition-shadow">
                 <CardHeader>
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="flex items-center gap-2">
-                        <Building2 className="h-5 w-5 text-primary" />
-                        {company.name}
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="flex items-start gap-2">
+                        <Building2 className="h-5 w-5 text-primary shrink-0" />
+                        <span className="break-words min-w-0">{company.name}</span>
                       </CardTitle>
                     </div>
                     <div className="flex gap-1">
@@ -378,6 +404,7 @@ const Index = () => {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground hover:text-primary"
+                        aria-label={`${company.name} — რედაქტირება`}
                         onClick={() => setEditingCompany(company)}
                       >
                         <Pencil className="h-4 w-4" />
@@ -386,6 +413,7 @@ const Index = () => {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        aria-label={`${company.name} — წაშლა`}
                         onClick={() => handleDeleteCompany(company.id, company.name)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -394,6 +422,9 @@ const Index = () => {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-2">
+                  {(company.city || company.district) && (
+                    <p className="text-sm text-muted-foreground break-words">{[company.city, company.district].filter(Boolean).join(" · ")}</p>
+                  )}
                   {company.identification_number && (
                     <p className="text-sm text-muted-foreground">🆔 {company.identification_number}</p>
                   )}
@@ -423,11 +454,17 @@ const Index = () => {
                 </CardContent>
               </Card>
             ))}
+                </div>
+              </section>
+            ))}
           </div>
         )}
 
+        <datalist id="company-cities">
+          {Array.from(new Set(["თბილისი", ...companies.map(company => normalizeCity(company.city)).filter(Boolean)])).map(city => <option key={city} value={city} />)}
+        </datalist>
         <Dialog open={!!editingCompany} onOpenChange={(open) => !open && setEditingCompany(null)}>
-          <DialogContent>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>კომპანიის რედაქტირება</DialogTitle>
               <DialogDescription>შეცვალეთ კომპანიის ინფორმაცია</DialogDescription>
@@ -445,6 +482,16 @@ const Index = () => {
                 <div className="space-y-2">
                   <Label>მისამართი</Label>
                   <Input value={editingCompany.address || ""} onChange={(e) => setEditingCompany({ ...editingCompany, address: e.target.value })} />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-city">ქალაქი</Label>
+                    <Input id="edit-city" value={editingCompany.city || ""} onChange={(e) => setEditingCompany({ ...editingCompany, city: e.target.value })} placeholder="თბილისი" list="company-cities" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-district">უბანი</Label>
+                    <Input id="edit-district" value={editingCompany.district || ""} onChange={(e) => setEditingCompany({ ...editingCompany, district: e.target.value })} placeholder="საბურთალო" />
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label>საკონტაქტო ტელეფონი</Label>

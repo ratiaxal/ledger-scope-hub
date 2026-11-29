@@ -8,6 +8,13 @@
       "when": 1794731130378,
       "tag": "0000_allow_warehouse_product_removal_preserving_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795956821672,
+      "tag": "0001_add_company_city_district",
+      "breakpoints": true
     }
   ]
 }

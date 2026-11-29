@@ -1,0 +1,3 @@
+- [x] Add city and district to company creation and editing.
+- [x] Group companies by city, Tbilisi first.
+- [x] Test sorting and verify saved locations through the signed-in page.
