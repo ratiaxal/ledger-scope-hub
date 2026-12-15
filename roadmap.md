@@ -1,3 +1,2 @@
-- [x] Add city and district to company creation and editing.
-- [x] Group companies by city, Tbilisi first.
-- [x] Test sorting and verify saved locations through the signed-in page.
+- [x] Restore company forms and list without city or district grouping.
+- [x] Verify restored company list and forms in the signed-in app.
