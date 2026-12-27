@@ -1,2 +1,2 @@
-- [x] Add object/date-range order-value calculator in General Finance.
-- [x] Verify totals, date boundaries, and calculator interface.
+- [x] Select any company or “სხვა” in the order-value calculator.
+- [ ] Verify exact company and unassigned-order totals and dropdown behavior.

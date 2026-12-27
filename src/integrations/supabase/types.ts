@@ -516,6 +516,18 @@ export type Database = {
           total_amount: number
         }[]
       }
+      selected_object_order_value_summary: {
+        Args: {
+          date_from: string
+          date_to: string
+          selected_company_id: string
+        }
+        Returns: {
+          object_name: string
+          order_count: number
+          total_amount: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "salesperson"
