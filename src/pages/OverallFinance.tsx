@@ -13,6 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import OrderValueCalculator from "@/components/OrderValueCalculator";
 
 interface FinanceEntry {
   id: string;
@@ -883,6 +884,8 @@ const OverallFinance = () => {
             </div>
           </CardContent>
         </Card>
+
+        <OrderValueCalculator />
 
         {/* Date Range Summary */}
         <Card>

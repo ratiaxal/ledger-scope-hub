@@ -1,2 +1,2 @@
-- [x] Restore company forms and list without city or district grouping.
-- [x] Verify restored company list and forms in the signed-in app.
+- [x] Add object/date-range order-value calculator in General Finance.
+- [x] Verify totals, date boundaries, and calculator interface.
